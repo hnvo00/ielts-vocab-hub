@@ -3789,7 +3789,7 @@
     }
 
     function renderCambridgePanel(week) {
-      let rec = getCambridgeRecommendation(week.title);
+      let rec = getCambridgeRecommendation(week.sheetTitle || week.title);
       // The old mock-topic branch returned no passage because it expected a
       // full-test panel. Keep the panel reading-first: use one passage as the
       // anchor and let the topic tasks cover the other skills.
@@ -3800,7 +3800,7 @@
       window.__cambridgeRec = rec;
 
       const planDays = buildTopicDayPlan(week.weekNumber - 1, week.sheetTitle || week.title, (week.vocab || []).length);
-      const plan = getTopicPlan(week.sheetTitle || week.title, week.weekNumber - 1);
+      const plan = planWithSheetOverrides(week.sheetTitle || week.title, week.weekNumber - 1);
       const activeSkills = [plan.r, plan.l, plan.s, plan.w].filter(value => value > 0).length;
       const skillLabel = [
         plan.r > 0 ? 'Reading' : '',
@@ -3817,14 +3817,18 @@
       if (moreWrap) moreWrap.classList.toggle('hidden', plan.r === 0);
 
       // Point each "add to D?" button at the day that actually carries the skill.
-      const findPlanDay = (test) => planDays.findIndex(test);
+      // Titles are checked first so a plan coming from the sheet (where the day
+      // label is written by hand) still resolves to the right day.
+      const findPlanDay = (re) => planDays.findIndex(day =>
+        (day.tasks || []).some(task => re.test(task.title || '')));
       const dayLabels = {
-        'skill-reading-day': findPlanDay(day => /^Reading:/.test((day.tasks[0] || {}).title || '')),
-        'skill-listening-day': findPlanDay(day => /^Listening:/.test((day.tasks[0] || {}).title || '')),
-        'skill-writing-day': findPlanDay(day => /Writing T2/.test(day.short || '')),
-        'skill-speaking-day': findPlanDay(day => /Speaking P3/.test(day.short || '')) >= 0
-          ? findPlanDay(day => /Speaking P3/.test(day.short || ''))
-          : findPlanDay(day => /Speaking P2/.test(day.short || ''))
+        'skill-reading-day': findPlanDay(/^Reading(?: \(deep\))?:/),
+        'skill-listening-day': findPlanDay(/^Listening(?: \(deep\))?:/),
+        'skill-writing-day': findPlanDay(/^(?:Write the Task 2 essay|Write one Task 2 body|Write the Task 1 report)/),
+        'skill-speaking-day': (() => {
+          const p3 = findPlanDay(/^(?:Answer \d+ Part 3|Take a full Speaking mock)/);
+          return p3 >= 0 ? p3 : findPlanDay(/^(?:Part 2 —|Answer the Part 1)/);
+        })()
       };
       Object.entries(dayLabels).forEach(([id, idx]) => {
         const el = document.getElementById(id);
