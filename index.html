@@ -506,6 +506,20 @@
             <div id="topic-vocab-chips" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5 mt-2.5"></div>
           </details>
 
+          <!-- Plan source: makes it obvious whether the sheet tab is in charge -->
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[10.5px] text-slate-600 leading-snug min-w-0">
+              <span id="plan-source-label" class="font-semibold text-slate-800">Built-in plan</span>
+              <span class="text-slate-400">·</span>
+              <span id="plan-source-hint">Edit these tasks in the “Session Plan” tab of the Google Sheet, then press Sync.</span>
+            </p>
+            <a id="plan-source-link" href="https://docs.google.com/spreadsheets/d/191oY3oh2eqdy5WbaAUCiKhtQN7vGrLLO/edit" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-colors shrink-0">
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+              Open the sheet
+            </a>
+          </div>
+
           <!-- Sequence -->
           <div class="rounded-xl border border-slate-200/80 bg-white p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <p id="topic-plan-sequence" class="text-[11px] text-slate-600"><strong class="font-semibold text-slate-900">Sequence:</strong> D1 Reading → D2 Listening → D5 Speaking → D6 Writing</p>
@@ -1617,6 +1631,16 @@
       return response.text();
     }
 
+    // Same CSV export, but addressed by tab name so the plan tab can be created
+    // or renamed by the learner without anyone having to look up its gid.
+    async function fetchSheetCSVByName(tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq`
+        + `?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_=${Date.now()}`;
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Sheet tab "${tabName}" HTTP ${response.status}`);
+      return response.text();
+    }
+
     function parseMasterSheet(csvText) {
       const rows = parseCSV(csvText.replace(/^\uFEFF/, ''));
       const meta = {};
@@ -1759,6 +1783,9 @@
         btn.classList.add('syncing');
       }
       try {
+        // The optional "Session Plan" tab replaces the built-in plan copy.
+        // A missing tab is fine — every topic then keeps the code plan.
+        const planLoaded = await loadPlanSheet();
         const masterCsv = await fetchSheetCSV(SHEET_GID_MASTER);
         const master = parseMasterSheet(masterCsv);
         if (!master.topics.length) throw new Error('Master Timeline has no topics');
@@ -1785,7 +1812,11 @@
           const time = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
           btn.title = `Sync from Google Sheet (last sync: ${time})`;
         }
-        if (manual) showToast('Synced content from Google Sheet');
+        if (manual) {
+          showToast(planLoaded
+            ? 'Synced from Google Sheet — plan loaded from the "Session Plan" tab'
+            : 'Synced from Google Sheet — no "Session Plan" tab, using the built-in plan');
+        }
       } catch (error) {
         console.error('Google Sheet sync failed:', error);
         if (manual) showToast('Could not sync the Google Sheet. Check sharing permissions.', 'error');
@@ -2495,6 +2526,202 @@
       return TOPIC_PLANS[weekIndex] || TOPIC_PLANS[0];
     }
 
+    // =========================================================================
+    // Plan override from the Google Sheet tab "Session Plan".
+    //
+    // The tab is optional. When it exists, its rows replace the task copy and
+    // the Cambridge suggestions for the topics it mentions; everything else
+    // keeps using the built-in TOPIC_PLANS. The tab is found by name, so it can
+    // be created or renamed without touching this file.
+    //
+    // Header row (any order, extra columns ignored):
+    //   Topic | Day | Focus | Task | Detail | Placeholder
+    //         | Reading | Listening | Writing Task 2
+    //         | Speaking Part 1 | Speaking Cue Card | Speaking Part 3
+    //
+    // Only "Topic", "Day" and "Task" are required. The Cambridge columns are
+    // read from any row of that topic, so they can sit on the Day 1 row once.
+    // =========================================================================
+    const SHEET_PLAN_TAB = 'Session Plan';
+    const SHEET_PLAN = {
+      tasks: new Map(),   // topic key -> Map(day -> [{title, detail, placeholder}])
+      cam: new Map(),     // topic key -> { reading, listening, w2, p1, p2, p3 }
+      loaded: false,
+      error: ''
+    };
+
+    function planTopicKey(title) {
+      return String(title || '')
+        .toLowerCase()
+        .replace(/&/g, ' and ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function planCell(row, idx) {
+      return idx >= 0 ? String(row[idx] || '').trim() : '';
+    }
+
+    // Accepts "20/4/2", "20-4-2" or "Cambridge 20 Test 4 Passage 2".
+    function parseCamRef(text) {
+      const raw = String(text || '').trim();
+      if (!raw) return null;
+      const numeric = raw.match(/(\d+)\s*[\/\-–]\s*(\d+)\s*[\/\-–]\s*(\d+)/);
+      if (numeric) return { b: Number(numeric[1]), t: Number(numeric[2]), p: Number(numeric[3]) };
+      const words = raw.match(/(\d+)[^\d]+(\d+)[^\d]+(\d+)/);
+      return words ? { b: Number(words[1]), t: Number(words[2]), p: Number(words[3]) } : null;
+    }
+
+    function parsePlanSheet(csvText) {
+      const rows = parseCSV(String(csvText || '').replace(/^\uFEFF/, ''));
+      const headerIdx = rows.findIndex(row =>
+        row.some(cell => /^topic$/i.test(String(cell).trim()))
+        && row.some(cell => /^day$/i.test(String(cell).trim())));
+      if (headerIdx === -1) return false;
+
+      const header = rows[headerIdx].map(cell => String(cell).trim().toLowerCase());
+      const col = (...names) => header.findIndex(h => names.some(n => h === n));
+
+      const iTopic = col('topic');
+      const iDay = col('day');
+      const iTask = col('task', 'task title', 'title');
+      const iDetail = col('detail', 'what to do', 'steps');
+      const iPlaceholder = col('placeholder', 'progress');
+      const iFocus = col('focus', 'day focus');
+      const iReading = col('reading', 'reading passage', 'cam reading');
+      const iListening = col('listening', 'listening part', 'cam listening');
+      const iW2 = col('writing task 2', 'writing t2', 'task 2 prompt');
+      const iP1 = col('speaking part 1', 'part 1', 'speaking p1');
+      const iP2 = col('speaking cue card', 'cue card', 'speaking part 2', 'part 2');
+      const iP3 = col('speaking part 3', 'part 3', 'speaking p3');
+
+      const tasks = new Map();
+      const cam = new Map();
+      let rowsRead = 0;
+
+      for (let r = headerIdx + 1; r < rows.length; r += 1) {
+        const row = rows[r];
+        const topic = planCell(row, iTopic);
+        if (!topic) continue;
+        const key = planTopicKey(topic);
+
+        // Cambridge suggestions live once per topic, on any of its rows.
+        const reading = parseCamRef(planCell(row, iReading));
+        const listening = parseCamRef(planCell(row, iListening));
+        const w2 = planCell(row, iW2);
+        const p1 = planCell(row, iP1);
+        const p2 = planCell(row, iP2);
+        const p3 = planCell(row, iP3);
+        if (reading || listening || w2 || p1 || p2 || p3) {
+          cam.set(key, {
+            reading: reading || (cam.get(key) || {}).reading || null,
+            listening: listening || (cam.get(key) || {}).listening || null,
+            w2: w2 || (cam.get(key) || {}).w2 || '',
+            p1: p1 || (cam.get(key) || {}).p1 || '',
+            p2: p2 || (cam.get(key) || {}).p2 || '',
+            p3: p3 || (cam.get(key) || {}).p3 || ''
+          });
+        }
+
+        const dayNum = Number(String(planCell(row, iDay)).replace(/^d(?:ay)?\s*/i, ''));
+        const title = planCell(row, iTask);
+        if (!title || !dayNum || dayNum < 1 || dayNum > 9) continue;
+
+        if (!tasks.has(key)) tasks.set(key, new Map());
+        const byDay = tasks.get(key);
+        if (!byDay.has(dayNum)) byDay.set(dayNum, []);
+        byDay.get(dayNum).push({
+          title,
+          detail: planCell(row, iDetail),
+          placeholder: planCell(row, iPlaceholder),
+          focus: planCell(row, iFocus)
+        });
+        rowsRead += 1;
+      }
+
+      SHEET_PLAN.tasks = tasks;
+      SHEET_PLAN.cam = cam;
+      SHEET_PLAN.loaded = rowsRead > 0;
+      SHEET_PLAN.error = '';
+      return SHEET_PLAN.loaded;
+    }
+
+    async function loadPlanSheet() {
+      try {
+        const csv = await fetchSheetCSVByName(SHEET_PLAN_TAB);
+        return parsePlanSheet(csv);
+      } catch (err) {
+        // No plan tab yet (or offline): keep the built-in plan.
+        SHEET_PLAN.loaded = false;
+        SHEET_PLAN.tasks = new Map();
+        SHEET_PLAN.cam = new Map();
+        SHEET_PLAN.error = err && err.message ? err.message : 'Plan tab not available';
+        return false;
+      }
+    }
+
+    // A topic can be written slightly differently in the tab, so fall back to
+    // a prefix/contains match before giving up.
+    function sheetPlanEntry(map, title) {
+      const key = planTopicKey(title);
+      if (map.has(key)) return map.get(key);
+      for (const [k, value] of map) {
+        if (k && (key.startsWith(k) || k.startsWith(key))) return value;
+      }
+      return null;
+    }
+
+    function splitPipeList(text) {
+      return String(text || '')
+        .split(/\s*\|\s*|\n+/)
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    // Clone the built-in plan and let the sheet replace the Cambridge picks.
+    function planWithSheetOverrides(title, weekIndex) {
+      const base = { ...getTopicPlan(title, weekIndex) };
+      const cam = sheetPlanEntry(SHEET_PLAN.cam, title);
+      if (!cam) return base;
+
+      if (cam.listening && cam.listening.b) {
+        const next = { ...(base.listen || {}), b: cam.listening.b, t: cam.listening.t, part: cam.listening.p };
+        base.listen = next;
+        base.listenAlt = { ...next };
+      }
+      if (cam.w2) base.w2 = cam.w2;
+      const p1 = splitPipeList(cam.p1);
+      const p3 = splitPipeList(cam.p3);
+      if (p1.length) base.p1 = p1;
+      if (cam.p2) base.p2 = cam.p2;
+      if (p3.length) base.p3 = p3;
+      return base;
+    }
+
+    // Replace the tasks of the days the sheet describes, keeping the built-in
+    // day badge / colour / focus for the days it does not.
+    function applySheetTasksToDays(days, title) {
+      const byDay = sheetPlanEntry(SHEET_PLAN.tasks, title);
+      if (!byDay || !byDay.size) return;
+
+      byDay.forEach((rows, dayNum) => {
+        const day = days[dayNum - 1];
+        if (!day || !rows.length) return;
+        const fallbackGate = day.tasks[0] ? day.tasks[0].gate : 1;
+        day.tasks = rows.map((row, idx) => ({
+          gate: fallbackGate,
+          title: row.title,
+          detail: row.detail || '',
+          placeholder: row.placeholder || (day.tasks[idx] ? day.tasks[idx].placeholder : '')
+        }));
+        day.gateNums = [...new Set(day.tasks.map(task => task.gate))];
+        if (rows[0].focus) {
+          day.focus = rows[0].focus;
+          day.short = shortText(rows[0].focus, 26);
+        }
+      });
+    }
+
     function shortText(value, limit = 70) {
       const text = String(value || '');
       return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
@@ -2681,7 +2908,7 @@
     }
 
     function buildTopicDayPlan(weekIndex, title, vocabCount) {
-      const plan = getTopicPlan(title, weekIndex);
+      const plan = planWithSheetOverrides(title, weekIndex);
       const rec = getCambridgeRecommendation(title);
       const altRec = (rec && rec.more && rec.more[0]) ? { ...rec, ...rec.more[0] } : rec;
       const read1 = planReadingTask(rec);
@@ -2833,6 +3060,7 @@
       days.forEach(day => {
         day.gateNums = [...new Set(day.tasks.map(task => task.gate))];
       });
+      applySheetTasksToDays(days, title);
       return days;
     }
 
@@ -3208,6 +3436,20 @@
 
     function getCambridgeRecommendation(topicTitle) {
       const title = (topicTitle || '').toLowerCase();
+
+      // The plan tab can pin the reading passage for a topic.
+      const pinned = sheetPlanEntry(SHEET_PLAN.cam, topicTitle);
+      if (pinned && pinned.reading && pinned.reading.b) {
+        const { b, t, p } = pinned.reading;
+        const entry = CAMBRIDGE_READING_BANK.find(item => item.b === b && item.t === t && item.p === p);
+        return {
+          b, t, p,
+          title: entry ? entry.title : `Reading Passage ${p}`,
+          fallback: !entry,
+          isMock: false,
+          more: []
+        };
+      }
 
       // Calibration topics: use a single recent passage as the reading anchor.
       if (/mock|calibration|final exam/i.test(topicTitle || '')) {
@@ -3613,6 +3855,20 @@
       const sequenceEl = document.getElementById('topic-plan-sequence');
       if (sequenceEl) {
         sequenceEl.innerHTML = `<strong class="font-semibold text-slate-900">Sequence:</strong> ${escapeHTML(planSequence(planDays))}`;
+      }
+
+      // Which plan is actually driving the schedule right now.
+      const sourceLabel = document.getElementById('plan-source-label');
+      const sourceHint = document.getElementById('plan-source-hint');
+      if (sourceLabel && sourceHint) {
+        const hasSheetPlan = SHEET_PLAN.loaded && sheetPlanEntry(SHEET_PLAN.tasks, week.sheetTitle || week.title);
+        sourceLabel.textContent = hasSheetPlan ? 'Plan from the “Session Plan” tab' : 'Built-in plan';
+        sourceLabel.className = `font-semibold ${hasSheetPlan ? 'text-emerald-700' : 'text-slate-800'}`;
+        sourceHint.textContent = hasSheetPlan
+          ? 'Edit the tab, then press Sync to pull your changes in.'
+          : SHEET_PLAN.error
+            ? 'No “Session Plan” tab found — edit the tasks in the tab, then press Sync.'
+            : 'Edit these tasks in the “Session Plan” tab, then press Sync.';
       }
 
       const subtitle = document.getElementById('cambridge-subtitle');
