@@ -388,37 +388,37 @@
         // 31 topics. `file` points to the lesson or download in this folder.
         // Topics without a file show "Coming soon" and can still be tracked.
         const topicsData = [
-            { id: 1, code: "01", title: "Environment, Climate & Weather", emoji: "🌿", sub: "Weather, climate, environment & natural disasters", file: "01 Weather.html" },
-            { id: 2, code: "02", title: "Travel", emoji: "✈️", sub: "Travel and tourism", file: "02 Travel.html" },
-            { id: 3, code: "03", title: "City", emoji: "🏙️", sub: "City vs. country", file: "03 City.html" },
-            { id: 4, code: "04", title: "Building", emoji: "🏛️", sub: "Accommodation, building & noise", file: "04 Building.html" },
-            { id: 5, code: "05", title: "Food", emoji: "🍰", sub: "Food and sustainable agriculture", file: "05 Food.html" },
-            { id: 6, code: "06", title: "Film", emoji: "🎬", sub: "Film and media", file: "06 Film.html" },
-            { id: 7, code: "07", title: "Book", emoji: "📚", sub: "Books and libraries in the digital age", file: "07 Book.html" },
-            { id: 8, code: "08", title: "Music", emoji: "🎵", sub: "Music and live performance", file: "08 Music.html" },
-            { id: 9, code: "09", title: "Sport", emoji: "🏅", sub: "Sport and physical health", file: "09 Sport.html" },
-            { id: 10, code: "10", title: "Health", emoji: "🩺", sub: "Health and sports science", file: "10 Health.html" },
-            { id: 11, code: "11", title: "Internet", emoji: "🌐", sub: "Technology and its multifaceted impacts", file: "11 Internet.html" },
-            { id: 12, code: "12", title: "Work", emoji: "💼", sub: "Business management and strategic success", file: "12 Work.html" },
-            { id: 13, code: "13", title: "Business", emoji: "📈", sub: "Business & enterprise success", file: "13 Business.html" },
-            { id: 14, code: "14", title: "Advertising", emoji: "📢", sub: "Advertising and consumerism", file: "14 Advertising.html" },
-            { id: 15, code: "15", title: "Crime", emoji: "⚖️", sub: "Crime, law and social security", file: "15 Crime.docx" },
-            { id: 16, code: "16", title: "Famous", emoji: "🌟", sub: "Famous people", file: null },
-            { id: 17, code: "17", title: "Fashion", emoji: "👗", sub: "Fashion", file: null },
-            { id: 18, code: "18", title: "Person", emoji: "🧑", sub: "Appearance and personality", file: null },
-            { id: 19, code: "19", title: "Festival", emoji: "🏮", sub: "Festivals and celebrations", file: null },
-            { id: 20, code: "20", title: "Space", emoji: "🪐", sub: "Space exploration", file: null },
-            { id: 21, code: "21", title: "Science", emoji: "🔬", sub: "Science and scientific research", file: null },
-            { id: 22, code: "22", title: "Education", emoji: "🎓", sub: "University, papers, listening, reading & writing", file: null },
-            { id: 23, code: "23", title: "News", emoji: "📰", sub: "Listening and speaking about the news", file: null },
-            { id: 24, code: "24", title: "Language", emoji: "🗣️", sub: "Language learning, reading, speaking & writing", file: null },
-            { id: 25, code: "25", title: "Play, Entertainment & Games", emoji: "🎮", sub: "Free time, toys and games", file: null },
-            { id: 26, code: "26", title: "Hobby & Pastime", emoji: "🧶", sub: "Hobbies, reading and entertainment", file: null },
-            { id: 27, code: "27", title: "Family & Friends", emoji: "🏡", sub: "Friends, family and relationships", file: null },
-            { id: 28, code: "28", title: "Age & Generations", emoji: "⏳", sub: "Children, the elderly and teenagers", file: null },
-            { id: 29, code: "29", title: "Photography (Photo)", emoji: "📸", sub: "Photography and speaking about photos", file: null },
-            { id: 30, code: "30", title: "Art & Museum", emoji: "🎨", sub: "Art and museums", file: null },
-            { id: 31, code: "31", title: "History & Archeology", emoji: "🏺", sub: "History and archeology", file: null }
+            { id: 1, code: "01", title: "Environment, Climate & Weather", emoji: "🌿", sub: "Weather, climate, environment & natural disasters", group: "Writing", file: "01 Weather.html" },
+            { id: 2, code: "02", title: "Travel", emoji: "✈️", sub: "Travel and tourism", group: "Speaking", file: "02 Travel.html" },
+            { id: 3, code: "03", title: "City", emoji: "🏙️", sub: "City vs. country", group: "Writing", file: "03 City.html" },
+            { id: 4, code: "04", title: "Building", emoji: "🏛️", sub: "Accommodation, building & noise", group: "Writing", file: "04 Building.html" },
+            { id: 5, code: "05", title: "Food", emoji: "🍰", sub: "Food and sustainable agriculture", group: "Writing", file: "05 Food.html" },
+            { id: 6, code: "06", title: "Film", emoji: "🎬", sub: "Film and media", group: "Speaking", file: "06 Film.html" },
+            { id: 7, code: "07", title: "Book", emoji: "📚", sub: "Books and libraries in the digital age", group: "Speaking", file: "07 Book.html" },
+            { id: 8, code: "08", title: "Music", emoji: "🎵", sub: "Music and live performance", group: "Speaking", file: "08 Music.html" },
+            { id: 9, code: "09", title: "Sport", emoji: "🏅", sub: "Sport and physical health", group: "Speaking", file: "09 Sport.html" },
+            { id: 10, code: "10", title: "Health", emoji: "🩺", sub: "Health and sports science", group: "Writing", file: "10 Health.html" },
+            { id: 11, code: "11", title: "Internet", emoji: "🌐", sub: "Technology and its multifaceted impacts", group: "Writing", file: "11 Internet.html" },
+            { id: 12, code: "12", title: "Work", emoji: "💼", sub: "Business management and strategic success", group: "Writing", file: "12 Work.html" },
+            { id: 13, code: "13", title: "Business", emoji: "📈", sub: "Business & enterprise success", group: "Writing", file: "13 Business.html" },
+            { id: 14, code: "14", title: "Advertising", emoji: "📢", sub: "Advertising and consumerism", group: "Writing", file: "14 Advertising.html" },
+            { id: 15, code: "15", title: "Crime", emoji: "⚖️", sub: "Crime, law and social security", group: "Writing", file: "15 Crime.docx" },
+            { id: 16, code: "16", title: "Famous", emoji: "🌟", sub: "Famous people", group: "Speaking", file: null },
+            { id: 17, code: "17", title: "Fashion", emoji: "👗", sub: "Fashion", group: "Speaking", file: null },
+            { id: 18, code: "18", title: "Person", emoji: "🧑", sub: "Appearance and personality", group: "Speaking", file: null },
+            { id: 19, code: "19", title: "Festival", emoji: "🏮", sub: "Festivals and celebrations", group: "Speaking", file: null },
+            { id: 20, code: "20", title: "Space", emoji: "🪐", sub: "Space exploration", group: "Reading & Listening", file: null },
+            { id: 21, code: "21", title: "Science", emoji: "🔬", sub: "Science and scientific research", group: "Reading & Listening", file: null },
+            { id: 22, code: "22", title: "Education", emoji: "🎓", sub: "University, papers, listening, reading & writing", group: "Writing", file: null },
+            { id: 23, code: "23", title: "News", emoji: "📰", sub: "Listening and speaking about the news", group: "Writing", file: null },
+            { id: 24, code: "24", title: "Language", emoji: "🗣️", sub: "Language learning, reading, speaking & writing", group: "Writing", file: null },
+            { id: 25, code: "25", title: "Play, Entertainment & Games", emoji: "🎮", sub: "Free time, toys and games", group: "Speaking", file: null },
+            { id: 26, code: "26", title: "Hobby & Pastime", emoji: "🧶", sub: "Hobbies, reading and entertainment", group: "Speaking", file: null },
+            { id: 27, code: "27", title: "Family & Friends", emoji: "🏡", sub: "Friends, family and relationships", group: "Speaking", file: null },
+            { id: 28, code: "28", title: "Age & Generations", emoji: "⏳", sub: "Children, the elderly and teenagers", group: "Writing", file: null },
+            { id: 29, code: "29", title: "Photography (Photo)", emoji: "📸", sub: "Photography and speaking about photos", group: "Speaking", file: null },
+            { id: 30, code: "30", title: "Art & Museum", emoji: "🎨", sub: "Art and museums", group: "Reading & Listening", file: null },
+            { id: 31, code: "31", title: "History & Archeology", emoji: "🏺", sub: "History and archeology", group: "Reading & Listening", file: null }
         ];
 
         const STORAGE_KEY = 'ielts_windows_tracker_v3';
@@ -588,6 +588,20 @@
             }[char]));
         }
 
+        const GROUP_STYLE = {
+            'Writing': 'bg-violet-50 text-violet-700 border-violet-200/80',
+            'Speaking': 'bg-blue-50 text-blue-700 border-blue-200/80',
+            'Reading & Listening': 'bg-amber-50 text-amber-700 border-amber-200/80'
+        };
+
+        function groupChip(group) {
+            const label = group || '—';
+            const style = GROUP_STYLE[label] || 'bg-slate-50 text-slate-600 border-slate-200/80';
+            return `<span title="Study track for this topic" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${style} whitespace-nowrap">
+                <i data-lucide="layers" class="w-2.5 h-2.5"></i>${label}
+            </span>`;
+        }
+
         function cardMarkup(topic, state, status, milestones, sessions) {
             const meta = STATUS_META[status];
             const pct = state.completed ? 100 : Math.min(100, Math.round((milestones / 4) * 100));
@@ -627,7 +641,10 @@
                     class="vocab-card cursor-pointer group flex flex-col bg-white rounded-2xl border ${borderClass} p-4 sm:p-5 shadow-apple hover:shadow-apple-hover hover:border-emerald-300">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Topic ${topic.code}</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.pill}">${statusLabel}</span>
+                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                            ${groupChip(topic.group)}
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.pill}">${statusLabel}</span>
+                        </div>
                     </div>
 
                     <div class="mt-3 flex items-start gap-2.5 min-w-0">
