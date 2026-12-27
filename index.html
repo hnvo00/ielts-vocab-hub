@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="neon" data-shape="soft" data-surface="glass" data-font="archivo" data-bg="glow">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -114,8 +114,16 @@
       to { transform: rotate(360deg); }
     }
   </style>
+    <!-- Glass kit (local copy) + custom neon scheme + skin bridge -->
+    <link rel="stylesheet" href="./assets/glass/glass.css">
+    <link rel="stylesheet" href="./assets/glass/mine.css">
+    <link rel="stylesheet" href="./assets/glass/skin.css">
+    <!-- Preview-only Neon/Mine switch (removable) -->
+    <script src="./assets/glass/preview-switch.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- Glass kit ambient glow (3 drifting orbs) -->
+  <div class="gk-ambient" aria-hidden="true"><div class="gk-orb a"></div><div class="gk-orb b"></div><div class="gk-orb c"></div></div>
 
   <!-- Toast Notification Container (Replaces alert()) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>

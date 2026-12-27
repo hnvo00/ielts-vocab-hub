@@ -1,0 +1,17 @@
+/* mine: a custom colour scheme for the glass kit, made with the theme builder at ashitdomain.com/components/
+   Save it as mine.css and load it AFTER glass.css:
+     <link rel="stylesheet" href="mine.css">
+   Then use it with  <html data-theme="mine">  or a button with  data-gk-theme="mine" */
+[data-theme="mine"]{
+  --gk-bg:#0b1020;
+  --gk-ink:#f5f5f7;
+  --gk-ink-2:#c6c7cc;
+  --gk-ink-3:#a1a3aa;
+  --gk-muted:#898c94;
+  --gk-glass:rgba(26,30,45,.66);
+  --gk-accent:#5c5c5c;
+  --gk-accent-ink:#ffffff;
+  --gk-orb-1:#2a4a9c;
+  --gk-orb-2:#5a2a8c;
+  --gk-orb-3:#1a6a7a;
+}

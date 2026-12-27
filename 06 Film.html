@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="neon" data-shape="soft" data-surface="glass" data-font="archivo" data-bg="glow">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,8 +47,16 @@
             border-right: 2px solid rgb(4, 120, 87);
         }
     </style>
+    <!-- Glass kit (local copy) + custom neon scheme + skin bridge -->
+    <link rel="stylesheet" href="./assets/glass/glass.css">
+    <link rel="stylesheet" href="./assets/glass/mine.css">
+    <link rel="stylesheet" href="./assets/glass/skin.css">
+    <!-- Preview-only Neon/Mine switch (removable) -->
+    <script src="./assets/glass/preview-switch.js" defer></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen" data-storage-key="CHỦ ĐỀ: FILM AND MEDIA IN IELTS">
+  <!-- Glass kit ambient glow (3 drifting orbs) -->
+  <div class="gk-ambient" aria-hidden="true"><div class="gk-orb a"></div><div class="gk-orb b"></div><div class="gk-orb c"></div></div>
 
     <!-- Shared site header -->
     <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-slate-200/80">

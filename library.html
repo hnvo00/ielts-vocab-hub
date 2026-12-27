@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="neon" data-shape="soft" data-surface="glass" data-font="archivo" data-bg="glow">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,8 +38,16 @@
             animation: pop-in 0.18s ease-out;
         }
     </style>
+    <!-- Glass kit (local copy) + custom neon scheme + skin bridge -->
+    <link rel="stylesheet" href="./assets/glass/glass.css">
+    <link rel="stylesheet" href="./assets/glass/mine.css">
+    <link rel="stylesheet" href="./assets/glass/skin.css">
+    <!-- Preview-only Neon/Mine switch (removable) -->
+    <script src="./assets/glass/preview-switch.js" defer></script>
 </head>
 <body class="pb-16 min-h-screen">
+  <!-- Glass kit ambient glow (3 drifting orbs) -->
+  <div class="gk-ambient" aria-hidden="true"><div class="gk-orb a"></div><div class="gk-orb b"></div><div class="gk-orb c"></div></div>
 
     <!-- Header -->
     <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-slate-200/80">
